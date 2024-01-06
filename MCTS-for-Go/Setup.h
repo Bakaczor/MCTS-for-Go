@@ -10,8 +10,8 @@ class Setup {
 	public:
 	Setup(int& argc, char* argv[]);
 	Goban GetNewBoard() const;
-	Player& GetFirstPlayer();
-	Player& GetNextPlayer();
+	Player* GetFirstPlayer();
+	Player* GetNextPlayer();
 
 	private:
 	int _boardSize;
@@ -20,10 +20,12 @@ class Setup {
 	int _s;
 	std::chrono::seconds _t;
 	int _currentPlayer;
-	std::array<Player, 2> _players;
+	std::unique_ptr<Player> _black;
+	std::unique_ptr<Player> _white;
+	std::array<Player*, 2> _players;
 
 	bool SetBoardSize(const int& size);
 	bool SetHandicap(const int& handicap);
 	bool SetKomi(const float& komi);
-	bool SetPlayer(const int& which, const std::string type);
+	bool SetPlayer(const char& color, const std::string type);
 };

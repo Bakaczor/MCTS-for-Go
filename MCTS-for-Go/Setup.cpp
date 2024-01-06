@@ -7,6 +7,9 @@
 #include "ComputerPlayer.h"
 
 Setup::Setup(int& argc, char* argv[]): _s(1), _t(std::chrono::seconds(15)) {
+	_black = std::unique_ptr<Player>(nullptr);
+	_white = std::unique_ptr<Player>(nullptr);
+	_players = { nullptr, nullptr };
 	// TODO: read in S i T from console
 	std::cout << "[Availible board sizes]: 9, 13, 19" << std::endl;
 	std::cout << "[Availible handicap numbers]: 0 (black starts), 2-9 (white starts)" << std::endl;
@@ -40,7 +43,7 @@ Setup::Setup(int& argc, char* argv[]): _s(1), _t(std::chrono::seconds(15)) {
 		std::cout << "Set black player: ";
 		std::string type;
 		std::cin >> type;
-		if (SetPlayer(0, type)) {
+		if (SetPlayer('X', type)) {
 			break;
 		}
 	}
@@ -48,7 +51,7 @@ Setup::Setup(int& argc, char* argv[]): _s(1), _t(std::chrono::seconds(15)) {
 		std::cout << "Set white player: ";
 		std::string type;
 		std::cin >> type;
-		if (SetPlayer(1, type)) {
+		if (SetPlayer('O', type)) {
 			break;
 		}
 	}
@@ -58,7 +61,7 @@ Goban Setup::GetNewBoard() const {
 	return Goban(_boardSize, _handicap, _komi);
 }
 
-Player& Setup::GetFirstPlayer() {
+Player* Setup::GetFirstPlayer() {
 	if (_handicap == 0) {
 		_currentPlayer = 0;
 		return _players[_currentPlayer];
@@ -68,7 +71,7 @@ Player& Setup::GetFirstPlayer() {
 	}
 }
 
-Player& Setup::GetNextPlayer() {
+Player* Setup::GetNextPlayer() {
 	_currentPlayer = (_currentPlayer + 1) % 2;
 	return _players[_currentPlayer];
 }
@@ -103,13 +106,24 @@ bool Setup::SetKomi(const float& komi) {
 	}
 }
 
-bool Setup::SetPlayer(const int& which, const std::string type) {
+bool Setup::SetPlayer(const char& color, const std::string type) {
 	if (type == "human" || type == "computer") {
-		char color = which == 0 ? 'X' : 'O';
 		if (type == "human") {
-			_players[which] = HumanPlayer(color);
+			if (color == 'X') {
+				_black = std::unique_ptr<Player>(new HumanPlayer(color));
+				_players[0] = _black.get();
+			} else {
+				_white = std::unique_ptr<Player>(new HumanPlayer(color));
+				_players[1] = _white.get();
+			}
 		} else {
-			_players[which] = ComputerPlayer(color, _s, _t);
+			if (color == 'X') {
+				_black = std::unique_ptr<Player>(new ComputerPlayer(color, _s, _t));
+				_players[0] = _black.get();
+			} else {
+				_white = std::unique_ptr<Player>(new ComputerPlayer(color, _s, _t));
+				_players[1] = _white.get();
+			}
 		}
 		return true;
 	} else {

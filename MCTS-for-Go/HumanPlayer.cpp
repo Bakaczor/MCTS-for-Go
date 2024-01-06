@@ -1,7 +1,7 @@
 #include "HumanPlayer.h"
 #include "Utility.h"
 
-HumanPlayer::HumanPlayer(char& color): Player() {
+HumanPlayer::HumanPlayer(const char& color): Player() {
 	Color = color;
 }
 

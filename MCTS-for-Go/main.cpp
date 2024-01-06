@@ -15,7 +15,6 @@ int main(int argc, char* argv[]) {
 			int move = player->GetNextMove(board);
 			if (board.TryMakeMove(player->Color, move)) {
 				board.PrintBoard();
-				board.Moves++;
 				lastlastMove = lastMove;
 				lastMove = move;
 				player->Moves++;
@@ -25,5 +24,11 @@ int main(int argc, char* argv[]) {
 		}
 		player = setup.GetNextPlayer();
 	}
-	std::cout << "Score: " << board.CalculateScore() << std::endl;
+	const float score = board.CalculateScore();
+	std::cout << "Score: " << score << std::endl;
+	if (score > 0) {
+		std::cout << "Black has won!" << std::endl;
+	} else {
+		std::cout << "White has won!" << std::endl;
+	}
 }

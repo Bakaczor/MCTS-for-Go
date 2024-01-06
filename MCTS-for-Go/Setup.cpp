@@ -10,7 +10,7 @@ Setup::Setup(int& argc, char* argv[]): _s(1), _t(std::chrono::seconds(15)) {
 	_black = std::unique_ptr<Player>(nullptr);
 	_white = std::unique_ptr<Player>(nullptr);
 	_players = { nullptr, nullptr };
-	// TODO: read in S i T from console
+	ReadArgs(argc, argv);
 	std::cout << "[Availible board sizes]: 9, 13, 19" << std::endl;
 	std::cout << "[Availible handicap numbers]: 0 (black starts), 2-9 (white starts)" << std::endl;
 	std::cout << "[Availible komi values]: 5.5, 6.5" << std::endl;
@@ -129,5 +129,33 @@ bool Setup::SetPlayer(const char& color, const std::string type) {
 	} else {
 		std::cout << "Invalid player type." << std::endl;
 		return false;
+	}
+}
+
+void Setup::ReadArgs(int& argc, char* argv[]) {
+	for (int i = 1; i < argc; i++) {
+		std::string arg = argv[i];
+
+		if (arg == "-S" && i + 1 < argc) {
+			try {
+				int simulations = std::stoi(argv[++i]);
+				if (simulations <= 0) {
+					throw std::invalid_argument("Simulations cannot be less or equal zero.");
+				}
+				_s = simulations;
+			} catch (const std::invalid_argument& e) {
+				std::cerr << "The argument {" << argv[i] << "} is invalid." << std::endl << e.what();
+			}
+		} else if (arg == "-T" && i + 1 < argc) {
+			try {
+				int time = std::stoi(argv[++i]);
+				if (time <= 0) {
+					throw std::invalid_argument("Time cannot be less or equal zero.");
+				}
+				_t = std::chrono::seconds(time);
+			} catch (const std::invalid_argument& e) {
+				std::cerr << "The argument {" << argv[i] << "} is invalid." << std::endl << e.what();
+			}
+		}
 	}
 }

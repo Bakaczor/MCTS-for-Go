@@ -28,4 +28,5 @@ class Setup {
 	bool SetHandicap(const int& handicap);
 	bool SetKomi(const float& komi);
 	bool SetPlayer(const char& color, const std::string type);
+	void ReadArgs(int& argc, char* argv[]);
 };

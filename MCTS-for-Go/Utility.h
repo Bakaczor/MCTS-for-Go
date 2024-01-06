@@ -35,6 +35,28 @@ inline std::optional<std::pair<int, int>> k2ij(const int& k, const int& N) {
     }
 }
 
+inline std::vector<int> neighbours(const int& k, const int& N) {
+    std::vector<int> neighbours;
+    const int N2 = N * N;
+    const int left = k - 1;
+    const int right = k + 1;
+    const int up = k - N;
+    const int down = k + N;
+    if (left > 0) {
+        neighbours.push_back(left);
+    }
+    if (right < N2) {
+        neighbours.push_back(right);
+    }
+    if (up > 0) {
+        neighbours.push_back(up);
+    }
+    if (down < N2) {
+        neighbours.push_back(down);
+    }
+    return neighbours;
+}
+
 inline std::optional<int> coord2k(const std::string& coord, const int& N) {
     constexpr std::array<char, 19> alphabet = {
         'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J',
@@ -45,6 +67,7 @@ inline std::optional<int> coord2k(const std::string& coord, const int& N) {
 
     std::string number = coord.substr(1, len);
     i = std::stoi(number);
+    i = N - 1 - i;
 
     auto it = std::ranges::find(alphabet, coord[0]);
     if (it != alphabet.end()) {

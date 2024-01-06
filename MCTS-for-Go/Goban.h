@@ -8,7 +8,7 @@ class Goban {
 	std::size_t PreviousHash;
 	int Moves;
 
-	Goban(const int& boardSize, const int& handicap, const float& komi);
+	Goban(int boardSize, int handicap, float komi);
 	bool TryMakeMove(const char& color, const int& k);
 	void PrintBoard() const;
 	float CalculateScore();

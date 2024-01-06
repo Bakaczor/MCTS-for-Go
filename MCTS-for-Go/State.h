@@ -7,4 +7,6 @@ class State : public Goban {
 	void PrintBoard() const = delete;
 
 	State(std::vector<char> board, int N);
+
+	// TODO : finish class
 };

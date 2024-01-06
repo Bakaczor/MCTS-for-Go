@@ -4,6 +4,6 @@
 
 class HumanPlayer : public Player {
 	public:
-	HumanPlayer(const char& color);
+	HumanPlayer(char color);
 	int GetNextMove(const Goban& goban) override;
 };

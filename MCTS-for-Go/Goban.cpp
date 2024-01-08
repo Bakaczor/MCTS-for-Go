@@ -6,6 +6,8 @@
 #include "Goban.h"
 #include "Utility.h"
 
+Goban::Goban(int n, std::size_t hash, float komi): N(n), PreviousHash(hash), Moves(0), _komi(komi) {}
+
 Goban::Goban(int boardSize, int handicap, float komi): N(boardSize + 2), PreviousHash(0), Moves(0), _komi(komi) {
 	Board = std::vector<char>(N * N);
 	// initialize board

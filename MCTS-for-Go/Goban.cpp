@@ -6,9 +6,9 @@
 #include "Goban.h"
 #include "Utility.h"
 
-Goban::Goban(int n, std::size_t hash, float komi): N(n), PreviousHash(hash), Moves(0), _komi(komi) {}
+Goban::Goban(int n, std::size_t hash, float komi): N(n), PreviousHash(hash), Moves(0), LastMove(0), Komi(komi) {}
 
-Goban::Goban(int boardSize, int handicap, float komi): N(boardSize + 2), PreviousHash(0), Moves(0), _komi(komi) {
+Goban::Goban(int boardSize, int handicap, float komi): N(boardSize + 2), PreviousHash(0), Moves(0), LastMove(0), Komi(komi) {
 	Board = std::vector<char>(N * N);
 	// initialize board
 	for (int i = 0; i < N; i++) {
@@ -25,13 +25,17 @@ Goban::Goban(int boardSize, int handicap, float komi): N(boardSize + 2), Previou
 }
 
 bool Goban::TryMakeMove(const char& color, const int& k) {
-	if (k == -1) { return true; }
-	if (!ValidateMove(color, k)) {
+	if (k == -1) { 
+		LastMove = k;
+		return true; 
+	}
+	if (!ValidateMove(color, k, Board)) {
 		std::cout << "This move is prohibited!" << std::endl;
 		return false;
 	} else {
 		PreviousHash = jenkins_hash(Board.data());
 		MakeMove(color, k, Board);
+		LastMove = k;
 		Moves++;
 		return true;
 	}
@@ -82,15 +86,15 @@ void Goban::PrintBoard() const {
 	std::cout << ss.str() << std::endl;
 }
 
-float Goban::CalculateScore() {
+float Goban::CalculateScore(std::vector<char>& board) const {
 	int black = 0, white = 0;
-	for (int i = 0; i < Board.size(); i++) {
-		if (Board[i] == 'X') {
+	for (int i = 0; i < board.size(); i++) {
+		if (board[i] == 'X') {
 			black++;
-		} else if (Board[i] == 'O') {
+		} else if (board[i] == 'O') {
 			white++;
-		} else if (Board[i] == '.') {
-			std::pair<char, int> pair = FloodFillForScore(i);
+		} else if (board[i] == '.') {
+			std::pair<char, int> pair = FloodFillForScore(i, board);
 			if (pair.first == 'X') {
 				black += pair.second;
 			} else if (pair.first == 'O') {
@@ -98,7 +102,7 @@ float Goban::CalculateScore() {
 			}
 		}
 	}
-	return black - (white + _komi);
+	return black - (white + Komi);
 }
 
 void Goban::SetHandicaps(const int& boardSize, const int& handicap) {
@@ -164,14 +168,14 @@ void Goban::SetHandicaps(const int& boardSize, const int& handicap) {
 	}
 }
 
-bool Goban::ValidateMove(const char& color, const int& k) {
+bool Goban::ValidateMove(const char& color, const int& k, std::vector<char>& board) {
 	// check if occupied
-	if (Board[k] != '.') {
+	if (board[k] != '.') {
 		return false;
 	}
 
 	// check Ko rule
-	std::vector<char> copy(Board);
+	std::vector<char> copy(board);
 	MakeMove(color, k, copy);
 	std::size_t hash = jenkins_hash(copy.data());
 	if (hash == PreviousHash) {
@@ -201,7 +205,7 @@ void Goban::MakeMove(const char& color, const int& k, std::vector<char>& board) 
 	}
 }
 
-bool Goban::FloodFillForElimination(const int& k, std::vector<char>& board) {
+bool Goban::FloodFillForElimination(const int& k, std::vector<char>& board) const {
 	std::vector<char> filled(board);
 	char color = board[k];
 	filled[k] = '#';
@@ -232,9 +236,9 @@ bool Goban::FloodFillForElimination(const int& k, std::vector<char>& board) {
 	return !hasLiberty;
 }
 
-std::pair<char, int> Goban::FloodFillForScore(const int& k) {
-	char color = Board[k];
-	Board[k] = '#';
+std::pair<char, int> Goban::FloodFillForScore(const int& k, std::vector<char>& board) const {
+	char color = board[k];
+	board[k] = '#';
 	int points = 1;
 	std::stack<int> bank;
 	bank.push(k);
@@ -244,15 +248,15 @@ std::pair<char, int> Goban::FloodFillForScore(const int& k) {
 		int curr = bank.top();
 		bank.pop();
 		for (const int& pos : neighbours(curr, N)) {
-			if (Board[pos] == color) {
-				Board[pos] = '#';
+			if (board[pos] == color) {
+				board[pos] = '#';
 				bank.push(pos);
 				points++;
 			}
-			if (Board[pos] == 'X' || Board[pos] == 'O') {
+			if (board[pos] == 'X' || board[pos] == 'O') {
 				if (colorTouched == 0) {
-					colorTouched = Board[pos];
-				} else if (colorTouched != Board[pos]) {
+					colorTouched = board[pos];
+				} else if (colorTouched != board[pos]) {
 					dame = true;
 				}
 			}

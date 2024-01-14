@@ -3,6 +3,7 @@
 
 HumanPlayer::HumanPlayer(char color): Player() {
 	Color = color;
+	IsReal = true;
 }
 
 int HumanPlayer::GetNextMove(const Goban& goban) {

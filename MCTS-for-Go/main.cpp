@@ -1,6 +1,6 @@
 #include <iostream>
 #include <cstdio>
-#include <Windows.h>
+#include <thread>
 
 #include "Setup.h"
 
@@ -13,18 +13,22 @@ int main(int argc, char* argv[]) {
 	while (lastMove != -1 || lastlastMove != -1) {
 		while (true) {
 			int move = player->GetNextMove(board);
+			if (!player->IsReal) {
+				// delay to see, what did computer player answer
+				std::this_thread::sleep_for(std::chrono::seconds(1));
+			}
 			if (board.TryMakeMove(player->Color, move)) {
-				board.PrintBoard();
 				lastlastMove = lastMove;
 				lastMove = move;
 				player->Moves++;
 				player->LastMove = move;
+				board.PrintBoard();
 				break;
 			}
 		}
 		player = setup.GetNextPlayer();
 	}
-	const float score = board.CalculateScore();
+	const float score = board.CalculateScore(board.Board);
 	std::cout << "Score: " << score << std::endl;
 	if (score > 0) {
 		std::cout << "Black has won!" << std::endl;

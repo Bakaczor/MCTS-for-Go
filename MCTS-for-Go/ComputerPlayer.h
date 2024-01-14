@@ -3,11 +3,13 @@
 
 #include "Player.h"
 
+namespace ch = std::chrono;
+
 class ComputerPlayer : public Player {
 	public:
-	ComputerPlayer(char color, int s, std::chrono::seconds t);
+	ComputerPlayer(char color, int s, ch::seconds t);
 	int GetNextMove(const Goban& goban) override;
 	private:
 	int S;
-	std::chrono::seconds T;
+	ch::nanoseconds T;
 };

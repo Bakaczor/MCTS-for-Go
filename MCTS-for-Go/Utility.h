@@ -1,10 +1,9 @@
 #pragma once
 
 #include <array>
-#include <iostream>
 #include <optional>
-#include <ranges>
 #include <string>
+#include <format>
 
 inline std::size_t jenkins_hash(const char* key) {
     std::size_t hash = 0;
@@ -80,5 +79,27 @@ inline std::optional<int> coord2k(const std::string& coord, const int& N) {
         return std::nullopt;
     } else {
         return ij2k(i, j, N);
+    }
+}
+
+inline std::optional<std::string> k2coord(const int& k, const int& N) {
+    constexpr std::array<char, 19> alphabet = {
+        'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J',
+        'K', 'L', 'M', 'N', 'O', 'P', 'Q', 'R', 'S'
+    };
+
+    const int N2 = N * N;
+    if (k < 0 || k >= N2) {
+        return std::nullopt;
+    } else {
+        std::optional<std::pair<int, int>> pair = k2ij(k, N);
+        int i = pair.value().first - 1;
+        int j = pair.value().second - 1;
+        if (i < 0 || j < 0 || i >= N - 1 || j >= N - 1) {
+            return std::nullopt;
+        }
+        char column = alphabet[j];
+        int row = N - 2 - i;
+        return std::format("{}{}", column, row);
     }
 }

@@ -15,12 +15,19 @@ int ComputerPlayer::GetNextMove(const Goban& goban) {
 	} else {
 		std::cout << "[White]: ";
 	}
-	// the opponent has passed
-	if (goban.LastMove == -1) {
+	const int N2 = (goban.N - 2) * (goban.N - 2);
+	// the opponent has passed or it is late game
+	if (goban.LastMove == -1 || Moves > N2) {
 		std::vector<char> board(goban.Board);
 		float score = goban.CalculateScore(board);
-		// current player is winning
-		if ((Color = 'X' && score > 0) || (Color = 'O' && score < 0)) {
+
+		//  the opponent has passed and current player is winning
+		if (goban.LastMove == -1 && ((Color = 'X' && score > 0) || (Color = 'O' && score < 0))) {
+			std::cout << "pass";
+			return -1;
+		}
+		// it is late game and difference between players is bigger than dame
+		if (std::abs(score) > goban.CheckDame()) {
 			std::cout << "pass";
 			return -1;
 		}

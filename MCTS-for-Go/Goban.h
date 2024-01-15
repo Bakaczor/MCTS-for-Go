@@ -15,6 +15,7 @@ class Goban {
 	bool TryMakeMove(const char& color, const int& k);
 	void PrintBoard() const;
 	float CalculateScore(std::vector<char>& board) const;
+	int CheckDame() const;
 
 	protected:
 	bool ValidateMove(const char& color, const int& k, std::vector<char>& board);

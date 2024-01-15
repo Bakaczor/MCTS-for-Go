@@ -24,6 +24,10 @@ int State::GetUndiscovered() {
 }
 
 State* State::GetBestChild() {
+	if (_children.size() == 0) {
+		return nullptr;
+	}
+
 	const float numerator = 2 * std::log(N);
 	auto equation = [&numerator](const State& s) -> float {
 		return s._wins / s._visited + std::sqrt(numerator / s._visited);
@@ -120,6 +124,7 @@ void State::SimulateCPU(const int& s) {
 void State::SimulateGPU(const int& s) {
 	// TODO
 	// need to create kernel
+	// and cuda versiones of ValidateMove, MakeMove and CalculateScore (copy-paste)
 	_wins = 0.0f;
 	_visited = s;
 }

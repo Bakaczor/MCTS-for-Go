@@ -174,6 +174,9 @@ bool Goban::ValidateMove(const char& color, const int& k, std::vector<char>& boa
 		return false;
 	}
 
+	// check if eye
+	// TODO
+
 	// check Ko rule
 	std::vector<char> copy(board);
 	MakeMove(color, k, copy);
@@ -267,4 +270,45 @@ std::pair<char, int> Goban::FloodFillForScore(const int& k, std::vector<char>& b
 	} else {
 		return std::make_pair(colorTouched, points);
 	}
+}
+
+int Goban::CheckDame() const {
+	std::vector<char> board(Board);
+	int dame = 0;
+
+	for (int k = 0; k < N; k++) {
+		if (board[k] == '.') {
+			char color = board[k];
+			board[k] = '#';
+			int currDame = 1;
+
+			std::stack<int> bank;
+			bank.push(k);
+			char colorTouched = 0;
+			while (!bank.empty()) {
+				int curr = bank.top();
+				bank.pop();
+				bool flag = false;
+				for (const int& pos : neighbours(curr, N)) {
+					if (board[pos] == color) {
+						board[pos] = '#';
+						currDame++;
+						bank.push(pos);
+					}
+					if (board[pos] == 'X' || board[pos] == 'O') {
+						if (colorTouched == 0) {
+							colorTouched = board[pos];
+						} else if (colorTouched != board[pos]) {
+							currDame = 0;
+							flag = true;
+							break;
+						}
+					}
+				}
+				if (flag) { break; }
+			}
+			dame += currDame;
+		}
+	}
+	return dame;
 }

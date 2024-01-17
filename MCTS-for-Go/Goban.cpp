@@ -29,7 +29,7 @@ bool Goban::TryMakeMove(const char& color, const int& k) {
 		LastMove = k;
 		return true; 
 	}
-	if (!ValidateMove(color, k, Board)) {
+	if (!ValidateMove(color, k, Board, PreviousHash)) {
 		std::cout << "This move is prohibited!" << std::endl;
 		return false;
 	} else {
@@ -168,14 +168,14 @@ void Goban::SetHandicaps(const int& boardSize, const int& handicap) {
 	}
 }
 
-bool Goban::ValidateMove(const char& color, const int& k, const std::vector<char>& board) {
+bool Goban::ValidateMove(const char& color, const int& k, const std::vector<char>& board, std::size_t previousHash) {
 	// check if occupied
 	if (board[k] != '.') {
 		return false;
 	}
 
 	// check if eye
-	if (IsEye(k, N, color, board)) {
+	if (IsEye(k, color, board)) {
 		return false;
 	}
 
@@ -183,7 +183,7 @@ bool Goban::ValidateMove(const char& color, const int& k, const std::vector<char
 	std::vector<char> copy(board);
 	MakeMove(color, k, copy);
 	std::size_t hash = jenkins_hash(copy.data());
-	if (hash == PreviousHash) {
+	if (hash == previousHash) {
 		return false;
 	}
 	
@@ -315,7 +315,7 @@ int Goban::CheckDame() const {
 	return dame;
 }
 
-bool Goban::IsEyeish(const int& k, const int& N, const char& color, const std::vector<char>& board) const {
+bool Goban::IsEyeish(const int& k, const char& color, const std::vector<char>& board) const {
 	bool flag = true;
 	for (const int& i : neighbours(k, N)) {
 		if (!(board[i] == color || board[i] == ' ')) {
@@ -326,8 +326,8 @@ bool Goban::IsEyeish(const int& k, const int& N, const char& color, const std::v
 	return flag;
 }
 
-bool Goban::IsEye(const int& k, const int& N, const char& color, const std::vector<char>& board) const {
-	if (!IsEyeish(k, N, color, board)) { return false; }
+bool Goban::IsEye(const int& k, const char& color, const std::vector<char>& board) const {
+	if (!IsEyeish(k, color, board)) { return false; }
 	bool flag = true;
 	int notColor = 0;
 	for (const int& i : diagonal_neighbours(k, N)) {

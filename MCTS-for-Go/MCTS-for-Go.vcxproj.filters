@@ -22,6 +22,15 @@
     <ClInclude Include="ComputerPlayer.h">
       <Filter>Headers</Filter>
     </ClInclude>
+    <ClInclude Include="device.cuh">
+      <Filter>Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="kernel.cuh">
+      <Filter>Headers</Filter>
+    </ClInclude>
+    <ClInclude Include="global.h">
+      <Filter>Headers</Filter>
+    </ClInclude>
   </ItemGroup>
   <ItemGroup>
     <Filter Include="Headers">
@@ -32,6 +41,9 @@
     </Filter>
   </ItemGroup>
   <ItemGroup>
+    <CudaCompile Include="device.cu">
+      <Filter>Sources</Filter>
+    </CudaCompile>
     <CudaCompile Include="kernel.cu">
       <Filter>Sources</Filter>
     </CudaCompile>

@@ -3,6 +3,7 @@
 
 #include "State.h"
 #include "Utility.h"
+#include "global.h"
 
 State::State(std::vector<char> board, int n, std::size_t hash, float komi, char color, int move, State* parent): 
 	Goban(n, hash, komi), _wins(0.0f), _visited(0), _move(move), _color(color), _parent(parent) {
@@ -12,7 +13,7 @@ State::State(std::vector<char> board, int n, std::size_t hash, float komi, char 
 
 	const int N2 = N * N;
 	for (int i = 0; i < N2; i++) {
-		if (ValidateMove(_color, i, Board)) {
+		if (ValidateMove(_color, i, Board, PreviousHash)) {
 			_availibleMoves.push_back(i);
 		}
 	}
@@ -24,10 +25,6 @@ int State::GetUndiscovered() {
 }
 
 State* State::GetBestChild() {
-	if (_children.size() == 0) {
-		return nullptr;
-	}
-
 	const float numerator = 2 * std::log(N);
 	auto equation = [&numerator](const State& s) -> float {
 		return s._wins / s._visited + std::sqrt(numerator / s._visited);
@@ -50,12 +47,19 @@ State* State::GetBestChild() {
 State* State::SelectLeaf() {
 	State* node = this;
 	while (node->GetUndiscovered() == 0) {
+		// case of leaf node with no children
+		if (node->_children.size() == 0) { break; }
 		node = node->GetBestChild();
 	}
 	return node;
 }
 
 State* State::GetNewChild() {
+	// if can't create a child, because there is no moves left
+	// return itself for another simulation
+	if (_availibleMoves.size() == 0) {
+		return this;
+	}
 	std::size_t hash = jenkins_hash(Board.data());
 	std::vector<char> newBoard = Board;
 	int k = _availibleMoves.back();
@@ -86,14 +90,16 @@ void State::SimulateCPU(const int& s) {
 
 		int lastMove = 0, lastlastMove = 0, moves = 0;
 		char currentColor = _color, otherColor = _color == 'X' ? 'O' : 'X';
+		std::size_t previousHash = PreviousHash;
 
 		while ((lastMove != -1 || lastlastMove != -1) && moves < N252) {
 			int move = -1;
 			auto it = currentAvailible.begin();
 			while (it != currentAvailible.end()) {
-				if (ValidateMove(currentColor, *it, currentBoard)) {
+				if (ValidateMove(currentColor, *it, currentBoard, previousHash)) {
 					move = *it;
 					MakeMove(currentColor, move, currentBoard);
+					previousHash = jenkins_hash(currentBoard.data());
 					currentAvailible.erase(it);
 					std::ranges::shuffle(currentAvailible, _randomEngine);
 					break;
@@ -117,16 +123,24 @@ void State::SimulateCPU(const int& s) {
 			results[i] = 0.0f;
 		}
 	}
-	_wins = std::reduce(results.begin(), results.end(), 0.0f, std::plus<float>());
-	_visited = s;
+	_wins += std::reduce(results.begin(), results.end(), 0.0f, std::plus<float>());
+	_visited += s;
 }
 
 void State::SimulateGPU(const int& s) {
-	// TODO
-	// need to create kernel
-	// and cuda versiones of ValidateMove, MakeMove and CalculateScore (copy-paste)
-	_wins = 0.0f;
-	_visited = s;
+	const int N2 = N * N;
+	std::vector<int> availible;
+	for (int j = 0; j < N2; j++) {
+		if (Board[j] == '.') {
+			availible.push_back(j);
+		}
+	}
+	std::ranges::shuffle(availible, _randomEngine);
+
+	const float score = RunSimulations(Board, availible, _color, PreviousHash, Komi, s);
+
+	_wins += score;
+	_visited += s;
 }
 
 void State::Backpropagate() {

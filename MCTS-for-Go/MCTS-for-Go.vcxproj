@@ -79,6 +79,7 @@
     </CudaCompile>
   </ItemDefinitionGroup>
   <ItemGroup>
+    <CudaCompile Include="device.cu" />
     <CudaCompile Include="kernel.cu" />
   </ItemGroup>
   <ItemGroup>
@@ -91,8 +92,11 @@
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="ComputerPlayer.h" />
+    <ClInclude Include="global.h" />
     <ClInclude Include="Goban.h" />
     <ClInclude Include="HumanPlayer.h" />
+    <ClInclude Include="device.cuh" />
+    <ClInclude Include="kernel.cuh" />
     <ClInclude Include="Player.h" />
     <ClInclude Include="Setup.h" />
     <ClInclude Include="State.h" />

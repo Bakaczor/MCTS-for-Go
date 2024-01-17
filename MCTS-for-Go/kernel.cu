@@ -1,123 +1,100 @@
-﻿
-#include "cuda_runtime.h"
-#include "device_launch_parameters.h"
+#include <cuda.h>
+#include <cuda_runtime.h>
+#include <device_launch_parameters.h>
 
-#include <stdio.h>
+#include <thrust/random.h>
+#include <thrust/shuffle.h>
+#include <thrust/reduce.h>
 
-/*
-cudaError_t addWithCuda(int *c, const int *a, const int *b, unsigned int size);
+#include "device.cuh"
+#include "kernel.cuh"
+#include "global.h"
 
-__global__ void addKernel(int *c, const int *a, const int *b)
-{
-    int i = threadIdx.x;
-    c[i] = a[i] + b[i];
+constexpr int BLOCKSIZE = 64;
+
+void checkCUDAError(const char* msg, int line = -1) {
+	cudaError_t err = cudaGetLastError();
+	if (cudaSuccess != err) {
+		if (line >= 0) {
+			fprintf(stderr, "Line %d: ", line);
+		}
+		fprintf(stderr, "Cuda error: %s: %s.\n", msg, cudaGetErrorString(err));
+		exit(EXIT_FAILURE);
+	}
 }
 
-int main()
-{
-    const int arraySize = 5;
-    const int a[arraySize] = { 1, 2, 3, 4, 5 };
-    const int b[arraySize] = { 10, 20, 30, 40, 50 };
-    int c[arraySize] = { 0 };
 
-    // Add vectors in parallel.
-    cudaError_t cudaStatus = addWithCuda(c, a, b, arraySize);
-    if (cudaStatus != cudaSuccess) {
-        fprintf(stderr, "addWithCuda failed!");
-        return 1;
-    }
+__global__ void Simulate(Data data) {
+	const int index = (blockIdx.x * blockDim.x) + threadIdx.x;
+	thrust::default_random_engine rng;
 
-    printf("{1,2,3,4,5} + {10,20,30,40,50} = {%d,%d,%d,%d,%d}\n",
-        c[0], c[1], c[2], c[3], c[4]);
+	int lastMove = 0, lastlastMove = 0, moves = 0;
+	char currentColor = data.color, otherColor = data.color == 'X' ? 'O' : 'X';
+	size_t previousHash = data.previousHash;
 
-    // cudaDeviceReset must be called before exiting in order for profiling and
-    // tracing tools such as Nsight and Visual Profiler to show complete traces.
-    cudaStatus = cudaDeviceReset();
-    if (cudaStatus != cudaSuccess) {
-        fprintf(stderr, "cudaDeviceReset failed!");
-        return 1;
-    }
+	const int N252 = 2.5f * (data.N - 2) * (data.N - 2);
+	while ((lastMove != -1 || lastlastMove != -1) && moves < N252) {
+		// can't use thrust::device_vector inside kernel, refactor required
+		/*int move = -1;
+		int i = 0;
+		while (i != data.A) {
+			if (ValidateMove(currentColor, data.availibles[index][i], currentBoard, previousHash)) {
+				move = data.availibles[index][i];
+				MakeMove(currentColor, move, currentBoard);
+				previousHash = jenkins_hash(currentBoard.data().get());
+				currentAvailible.erase(it);
+				thrust::shuffle(currentAvailible.begin(), currentAvailible.end(), rng);
+				break;
+			}
+			it++;
+		}
+		lastlastMove = lastMove;
+		lastMove = move;
+		moves++;
+		thrust::swap(currentColor, otherColor);*/
+	}
 
-    return 0;
+	/*float score = CalculateScore(currentBoard, data.komi);
+	if (score < data.komi) {
+		data.results[index] = 0.5f;
+	} else if (data.color = 'X' && score > 0) {
+		data.results[index] = 1.0f;
+	} else if (data.color = 'O' && score < 0) {
+		data.results[index] = 1.0f;
+	} else {
+		data.results[index] = 0.0f;
+	}*/
 }
 
-// Helper function for using CUDA to add vectors in parallel.
-cudaError_t addWithCuda(int *c, const int *a, const int *b, unsigned int size)
-{
-    int *dev_a = 0;
-    int *dev_b = 0;
-    int *dev_c = 0;
-    cudaError_t cudaStatus;
+float RunSimulations(const std::vector<char>& board,
+					 const std::vector<int>& availible,
+					 const char& color,
+					 const unsigned long long previousHash,
+					 const float& komi,
+					 const int& s) {
 
-    // Choose which GPU to run on, change this on a multi-GPU system.
-    cudaStatus = cudaSetDevice(0);
-    if (cudaStatus != cudaSuccess) {
-        fprintf(stderr, "cudaSetDevice failed!  Do you have a CUDA-capable GPU installed?");
-        goto Error;
-    }
+	//cudaMalloc(reinterpret_cast<void**>(&tabs.d_newVel), N * sizeof(glm::vec2));
+	//checkCUDAError("cudaMalloc d_newVel failed!", __LINE__);
+	//cudaDeviceSynchronize();
 
-    // Allocate GPU buffers for three vectors (two input, one output)    .
-    cudaStatus = cudaMalloc((void**)&dev_c, size * sizeof(int));
-    if (cudaStatus != cudaSuccess) {
-        fprintf(stderr, "cudaMalloc failed!");
-        goto Error;
-    }
+	// need to use cuda malloc and cuda memcopy unfortunately
 
-    cudaStatus = cudaMalloc((void**)&dev_a, size * sizeof(int));
-    if (cudaStatus != cudaSuccess) {
-        fprintf(stderr, "cudaMalloc failed!");
-        goto Error;
-    }
+	Data data;
+	//data.board = d_board.data();
+	data.N = board.size();
+	//data.availible = d_availible.data();
+	data.A = availible.size();
+	//data.results = d_results.data();
+	data.S = s;
+	data.color = color;
+	data.previousHash = previousHash;
+	data.komi = komi;
 
-    cudaStatus = cudaMalloc((void**)&dev_b, size * sizeof(int));
-    if (cudaStatus != cudaSuccess) {
-        fprintf(stderr, "cudaMalloc failed!");
-        goto Error;
-    }
+	const dim3 threadsPerBlock(BLOCKSIZE);
+	const dim3 blocksPerGrid((s + 1) / BLOCKSIZE);
 
-    // Copy input vectors from host memory to GPU buffers.
-    cudaStatus = cudaMemcpy(dev_a, a, size * sizeof(int), cudaMemcpyHostToDevice);
-    if (cudaStatus != cudaSuccess) {
-        fprintf(stderr, "cudaMemcpy failed!");
-        goto Error;
-    }
+	Simulate <<< blocksPerGrid, threadsPerBlock >>> (data);
+	cudaDeviceSynchronize();
 
-    cudaStatus = cudaMemcpy(dev_b, b, size * sizeof(int), cudaMemcpyHostToDevice);
-    if (cudaStatus != cudaSuccess) {
-        fprintf(stderr, "cudaMemcpy failed!");
-        goto Error;
-    }
-
-    // Launch a kernel on the GPU with one thread for each element.
-    addKernel<<<1, size>>>(dev_c, dev_a, dev_b);
-
-    // Check for any errors launching the kernel
-    cudaStatus = cudaGetLastError();
-    if (cudaStatus != cudaSuccess) {
-        fprintf(stderr, "addKernel launch failed: %s\n", cudaGetErrorString(cudaStatus));
-        goto Error;
-    }
-    
-    // cudaDeviceSynchronize waits for the kernel to finish, and returns
-    // any errors encountered during the launch.
-    cudaStatus = cudaDeviceSynchronize();
-    if (cudaStatus != cudaSuccess) {
-        fprintf(stderr, "cudaDeviceSynchronize returned error code %d after launching addKernel!\n", cudaStatus);
-        goto Error;
-    }
-
-    // Copy output vector from GPU buffer to host memory.
-    cudaStatus = cudaMemcpy(c, dev_c, size * sizeof(int), cudaMemcpyDeviceToHost);
-    if (cudaStatus != cudaSuccess) {
-        fprintf(stderr, "cudaMemcpy failed!");
-        goto Error;
-    }
-
-Error:
-    cudaFree(dev_c);
-    cudaFree(dev_a);
-    cudaFree(dev_b);
-    
-    return cudaStatus;
+	//return thrust::reduce(d_results.begin(), d_results.end(), 0.0f, thrust::plus<float>());
 }
-*/

@@ -168,14 +168,16 @@ void Goban::SetHandicaps(const int& boardSize, const int& handicap) {
 	}
 }
 
-bool Goban::ValidateMove(const char& color, const int& k, std::vector<char>& board) {
+bool Goban::ValidateMove(const char& color, const int& k, const std::vector<char>& board) {
 	// check if occupied
 	if (board[k] != '.') {
 		return false;
 	}
 
 	// check if eye
-	// TODO
+	if (IsEye(k, N, color, board)) {
+		return false;
+	}
 
 	// check Ko rule
 	std::vector<char> copy(board);
@@ -311,4 +313,31 @@ int Goban::CheckDame() const {
 		}
 	}
 	return dame;
+}
+
+bool Goban::IsEyeish(const int& k, const int& N, const char& color, const std::vector<char>& board) const {
+	bool flag = true;
+	for (const int& i : neighbours(k, N)) {
+		if (!(board[i] == color || board[i] == ' ')) {
+			flag = false;
+			break;
+		}
+	}
+	return flag;
+}
+
+bool Goban::IsEye(const int& k, const int& N, const char& color, const std::vector<char>& board) const {
+	if (!IsEyeish(k, N, color, board)) { return false; }
+	bool flag = true;
+	int notColor = 0;
+	for (const int& i : diagonal_neighbours(k, N)) {
+		if (!(board[i] == color || board[i] == ' ')) {
+			notColor++;
+		}
+		if (notColor > 1) {
+			flag = false;
+			break;
+		}
+	}
+	return flag;
 }

@@ -56,6 +56,28 @@ inline std::vector<int> neighbours(const int& k, const int& N) {
     return neighbours;
 }
 
+inline std::vector<int> diagonal_neighbours(const int& k, const int& N) {
+    std::vector<int> neighbours;
+    const int N2 = N * N;
+    const int nw = k - N - 1;
+    const int ne = k - N + 1;
+    const int sw = k + N - 1;
+    const int se = k + N + 1;
+    if (nw > 0) {
+        neighbours.push_back(nw);
+    }
+    if (sw < N2) {
+        neighbours.push_back(sw);
+    }
+    if (ne > 0) {
+        neighbours.push_back(ne);
+    }
+    if (se < N2) {
+        neighbours.push_back(se);
+    }
+    return neighbours;
+}
+
 inline std::optional<int> coord2k(const std::string& coord, const int& N) {
     constexpr std::array<char, 19> alphabet = {
         'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J',

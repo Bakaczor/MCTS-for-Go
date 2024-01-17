@@ -6,7 +6,7 @@
 #include "HumanPlayer.h"
 #include "ComputerPlayer.h"
 
-Setup::Setup(int& argc, char* argv[]): _s(1), _t(std::chrono::seconds(5)) {
+Setup::Setup(int& argc, char* argv[]): _s(1), _t(std::chrono::seconds(1)) {
 	_black = std::unique_ptr<Player>(nullptr);
 	_white = std::unique_ptr<Player>(nullptr);
 	_players = { nullptr, nullptr };

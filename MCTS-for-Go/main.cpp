@@ -16,7 +16,7 @@ int main(int argc, char* argv[]) {
 			int move = player->GetNextMove(board);
 			if (!player->IsReal) {
 				// delay to see, what did computer player answer
-				//std::this_thread::sleep_for(std::chrono::seconds(1));
+				std::this_thread::sleep_for(std::chrono::seconds(1));
 			}
 			if (board.TryMakeMove(player->Color, move)) {
 				lastlastMove = lastMove;

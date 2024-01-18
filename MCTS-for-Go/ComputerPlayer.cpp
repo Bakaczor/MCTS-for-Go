@@ -5,7 +5,9 @@
 #include "State.h"
 #include "Utility.h"
 
+// Turn off if you want to run the simulations on CPU
 constexpr bool GPU = true;
+
 constexpr int SAMPLE = 100;
 
 ComputerPlayer::ComputerPlayer(char color, int s, ch::seconds t, int N): Player(), S(s), T(t) {

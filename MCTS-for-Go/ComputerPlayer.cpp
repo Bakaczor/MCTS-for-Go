@@ -1,15 +1,52 @@
+#include <numeric>
+#include <cuda_runtime.h>
+
 #include "ComputerPlayer.h"
 #include "State.h"
 #include "Utility.h"
 
-constexpr bool GPU = false;
+constexpr bool GPU = true;
+constexpr int SAMPLE = 100;
 
-ComputerPlayer::ComputerPlayer(char color, int s, ch::seconds t): Player(), S(s), T(t) {
+ComputerPlayer::ComputerPlayer(char color, int s, ch::seconds t, int N): Player(), S(s), T(t) {
+	if (GPU) { 
+		cudaSetDevice(0);
+		const int N2 = N * N;
+
+		_tables.d_results = nullptr;
+		cudaMalloc(reinterpret_cast<void**>(&_tables.d_results), s * sizeof(float));
+		checkCUDAError("cudaMalloc d_results failed!", __LINE__);
+		_tables.d_boards = nullptr;
+		cudaMalloc(reinterpret_cast<void**>(&_tables.d_boards), s * N2 * sizeof(char));
+		checkCUDAError("cudaMalloc d_boards failed!", __LINE__);
+		_tables.d_allMoves = nullptr;
+		cudaMalloc(reinterpret_cast<void**>(&_tables.d_allMoves), s * N2 * sizeof(int));
+		checkCUDAError("cudaMalloc d_allMoves failed!", __LINE__);
+	}
 	Color = color;
 	IsReal = false;
 }
 
+ComputerPlayer::~ComputerPlayer() {
+	if (GPU) { 
+		cudaFree(_tables.d_results);
+		checkCUDAError("cudaFree results failed!", __LINE__);
+		cudaFree(_tables.d_boards);
+		checkCUDAError("cudaFree boards failed!", __LINE__);
+		cudaFree(_tables.d_allMoves);
+		checkCUDAError("cudaFree allMoves failed!", __LINE__);
+
+		cudaDeviceReset;
+	}
+}
+
 int ComputerPlayer::GetNextMove(const Goban& goban) {
+	if (_simulation.size() != 0) {
+		std::cout
+			<< "Average simulation: "
+			<< std::reduce(_simulation.begin(), _simulation.end(), 0, std::plus<long long>()) / static_cast<float>(_simulation.size())
+			<< "ms" << std::endl;
+	}
 	if (Color == 'X') {
 		std::cout << "[Black]: ";
 	} else {
@@ -44,11 +81,18 @@ int ComputerPlayer::GetNextMove(const Goban& goban) {
 	while ((end - start).count() < T.count()) {
 		State* leaf = root.SelectLeaf();
 		State* newChild = leaf->GetNewChild();
+		auto start2 = ch::high_resolution_clock::now();
 		if (GPU) {
-			newChild->SimulateGPU(S);
+			newChild->SimulateGPU(S, _tables);
 		} else {
 			newChild->SimulateCPU(S);
 		}
+		auto end2 = ch::high_resolution_clock::now();
+		auto duration = ch::duration_cast<std::chrono::milliseconds>(end - start);
+		if (_simulation.size() >= SAMPLE) {
+			_simulation.erase(_simulation.begin());
+		}
+		_simulation.push_back(duration.count());
 		newChild->Backpropagate();
 		end = clock.now();
 	}

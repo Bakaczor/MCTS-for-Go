@@ -2,6 +2,7 @@
 #include <random>
 
 #include "Goban.h"
+#include "global.h"
 
 class State : public Goban {
 	bool TryMakeMove(const char& color, const int& k) = delete;
@@ -14,7 +15,7 @@ class State : public Goban {
 	State* GetBestChild();
 	State* GetNewChild();
 	void SimulateCPU(const int& s);
-	void SimulateGPU(const int& s);
+	void SimulateGPU(const int& s, Tables& tables);
 	void Backpropagate();
 	int ReturnBestMove();
 

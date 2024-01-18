@@ -3,7 +3,6 @@
 
 #include "State.h"
 #include "Utility.h"
-#include "global.h"
 
 State::State(std::vector<char> board, int n, std::size_t hash, float komi, char color, int move, State* parent): 
 	Goban(n, hash, komi), _wins(0.0f), _visited(0), _move(move), _color(color), _parent(parent) {
@@ -72,21 +71,14 @@ State* State::GetNewChild() {
 }
 
 void State::SimulateCPU(const int& s) {
+	std::vector<int> allMoves(N * (N - 2));
+	std::iota(allMoves.begin(), allMoves.end(), N);
+	std::ranges::shuffle(allMoves, _randomEngine);
 	std::vector<float> results(s, 0.0f);
-	const int N2 = N * N;
 	const int N252 = 2.5f * (N - 2) * (N - 2);
-
-	std::vector<int> availible;
-	for (int j = 0; j < N2; j++) {
-		if (Board[j] == '.') {
-			availible.push_back(j);
-		}
-	}
-	std::ranges::shuffle(availible, _randomEngine);
 
 	for (int i = 0; i < s; i++) {
 		std::vector<char> currentBoard(Board);
-		std::vector<int> currentAvailible(availible);
 
 		int lastMove = 0, lastlastMove = 0, moves = 0;
 		char currentColor = _color, otherColor = _color == 'X' ? 'O' : 'X';
@@ -94,14 +86,13 @@ void State::SimulateCPU(const int& s) {
 
 		while ((lastMove != -1 || lastlastMove != -1) && moves < N252) {
 			int move = -1;
-			auto it = currentAvailible.begin();
-			while (it != currentAvailible.end()) {
+			auto it = allMoves.begin();
+			while (it != allMoves.end()) {
 				if (ValidateMove(currentColor, *it, currentBoard, previousHash)) {
 					move = *it;
 					MakeMove(currentColor, move, currentBoard);
 					previousHash = jenkins_hash(currentBoard.data());
-					currentAvailible.erase(it);
-					std::ranges::shuffle(currentAvailible, _randomEngine);
+					std::ranges::shuffle(allMoves, _randomEngine);
 					break;
 				}
 				it++;
@@ -115,9 +106,9 @@ void State::SimulateCPU(const int& s) {
 		float score = CalculateScore(currentBoard);
 		if (score < Komi) {
 			results[i] = 0.5f;
-		} else if (_color = 'X' && score > 0) {
+		} else if (_color == 'X' && score > 0) {
 			results[i] = 1.0f;
-		} else if (_color = 'O' && score < 0) {
+		} else if (_color == 'O' && score < 0) {
 			results[i] = 1.0f;
 		} else {
 			results[i] = 0.0f;
@@ -127,18 +118,8 @@ void State::SimulateCPU(const int& s) {
 	_visited += s;
 }
 
-void State::SimulateGPU(const int& s) {
-	const int N2 = N * N;
-	std::vector<int> availible;
-	for (int j = 0; j < N2; j++) {
-		if (Board[j] == '.') {
-			availible.push_back(j);
-		}
-	}
-	std::ranges::shuffle(availible, _randomEngine);
-
-	const float score = RunSimulations(Board, availible, _color, PreviousHash, Komi, s);
-
+void State::SimulateGPU(const int& s, Tables& tables) {
+	const float score = RunSimulations(Board, N, _color, PreviousHash, Komi, s, tables);
 	_wins += score;
 	_visited += s;
 }

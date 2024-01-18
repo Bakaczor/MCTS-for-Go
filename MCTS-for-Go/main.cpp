@@ -1,6 +1,7 @@
 #include <iostream>
 #include <cstdio>
 #include <thread>
+#include <cuda_runtime.h>
 
 #include "Setup.h"
 
@@ -35,4 +36,5 @@ int main(int argc, char* argv[]) {
 	} else {
 		std::cout << "White has won!" << std::endl;
 	}
+	return 0;
 }

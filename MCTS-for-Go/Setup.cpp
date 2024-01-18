@@ -6,7 +6,7 @@
 #include "HumanPlayer.h"
 #include "ComputerPlayer.h"
 
-Setup::Setup(int& argc, char* argv[]): _s(1), _t(std::chrono::seconds(1)) {
+Setup::Setup(int& argc, char* argv[]): _s(5), _t(std::chrono::seconds(5)) {
 	_black = std::unique_ptr<Player>(nullptr);
 	_white = std::unique_ptr<Player>(nullptr);
 	_players = { nullptr, nullptr };
@@ -118,10 +118,10 @@ bool Setup::SetPlayer(const char& color, const std::string type) {
 			}
 		} else {
 			if (color == 'X') {
-				_black = std::unique_ptr<Player>(new ComputerPlayer(color, _s, _t));
+				_black = std::unique_ptr<Player>(new ComputerPlayer(color, _s, _t, _boardSize + 2));
 				_players[0] = _black.get();
 			} else {
-				_white = std::unique_ptr<Player>(new ComputerPlayer(color, _s, _t));
+				_white = std::unique_ptr<Player>(new ComputerPlayer(color, _s, _t, _boardSize + 2));
 				_players[1] = _white.get();
 			}
 		}

@@ -8,7 +8,7 @@
 // Turn off if you want to run the simulations on CPU
 constexpr bool GPU = true;
 
-constexpr int SAMPLE = 100;
+constexpr int SAMPLE = 500;
 
 ComputerPlayer::ComputerPlayer(char color, int s, ch::seconds t, int N): Player(), S(s), T(t) {
 	if (GPU) { 
@@ -43,11 +43,9 @@ ComputerPlayer::~ComputerPlayer() {
 }
 
 int ComputerPlayer::GetNextMove(const Goban& goban) {
-	if (_simulation.size() != 0) {
-		std::cout
-			<< "Average simulation: "
-			<< std::reduce(_simulation.begin(), _simulation.end(), 0, std::plus<long long>()) / static_cast<float>(_simulation.size())
-			<< "ms" << std::endl;
+	if (_simulation.size() > 0) {
+		float sum = std::reduce(_simulation.begin(), _simulation.end(), 0.0f, std::plus<float>());
+		std::cout << "Average simulation: " << sum / _simulation.size() << "ms" << std::endl;
 	}
 	if (Color == 'X') {
 		std::cout << "[Black]: ";
@@ -90,7 +88,7 @@ int ComputerPlayer::GetNextMove(const Goban& goban) {
 			newChild->SimulateCPU(S);
 		}
 		auto end2 = ch::high_resolution_clock::now();
-		auto duration = ch::duration_cast<std::chrono::milliseconds>(end - start);
+		auto duration = ch::duration_cast<std::chrono::milliseconds>(end2 - start2);
 		if (_simulation.size() >= SAMPLE) {
 			_simulation.erase(_simulation.begin());
 		}

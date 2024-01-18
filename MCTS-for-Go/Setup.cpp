@@ -11,6 +11,9 @@ Setup::Setup(int& argc, char* argv[]): _s(5), _t(std::chrono::seconds(5)) {
 	_white = std::unique_ptr<Player>(nullptr);
 	_players = { nullptr, nullptr };
 	ReadArgs(argc, argv);
+	std::cout << "[Simulations]: " << _s << std::endl;
+	std::cout << "[Time]: " << _t << std::endl;
+	std::cout << "Number of simulations in simulation step: " << _s << std::endl;
 	std::cout << "[Availible board sizes]: 9, 13, 19" << std::endl;
 	std::cout << "[Availible handicap numbers]: 0 (black starts), 2-9 (white starts)" << std::endl;
 	std::cout << "[Availible komi values]: 5.5, 6.5" << std::endl;

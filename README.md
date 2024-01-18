@@ -5,11 +5,11 @@ The project was built using C++20 and with CUDA Toolkit 12.2.
 
 ## Command line arguments
 ```
---S <number>
+-S <number>
 The number of simulations that will be executed for each node in third step of MCTS algorithm.
 By default 5.
 
---T <number>
+-T <number>
 The maximum time given for computer player to calculate the move.
 By default 5 seconds.
 ```

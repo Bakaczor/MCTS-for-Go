@@ -126,8 +126,22 @@ void State::SimulateGPU(const int& s, Tables& tables) {
 
 void State::Backpropagate() {
 	State* node = this->_parent;
+	int h = 1; // tree height
 	while (node != nullptr) {
-		node->_wins += _wins;
+		h++;
+		node = node->_parent;
+	}
+	bool flag = h % 2 == 1;
+	int loses = _visited - _wins;
+	node = this->_parent;
+	while (node != nullptr) {
+		if (flag) {
+			node->_wins += _wins;
+		}
+		else {
+			node->_wins += loses;
+		}
+		flag = !flag;
 		node->_visited += _visited;
 		node = node->_parent;
 	}

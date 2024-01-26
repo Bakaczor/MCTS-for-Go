@@ -3,9 +3,11 @@
 #include <vector>
 
 struct Tables {
-	float* d_results = nullptr;
+	char* d_board = nullptr;
+	int* d_allMove = nullptr;
 	char* d_boards = nullptr;
 	int* d_allMoves = nullptr;
+	float* d_results = nullptr;
 };
 
 void checkCUDAError(const char* msg, int line = -1);

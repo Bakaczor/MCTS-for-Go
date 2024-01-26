@@ -37,9 +37,19 @@ __global__ void Simulate(Data data, size_t time) {
 	rng.b = time + 0.5 * index + 2;
 	rng.c = time + 0.25 * index + 3;
 
+	// === COPYING ===
+
 	char* currentBoard = data.boards + index * N2;
+	for (int i = 0; i < N2; i++) {
+		currentBoard[i] = data.board[i];
+	}
 	int* allMoves = data.allMoves + index * N2;
+	for (int i = 0; i < N2; i++) {
+		allMoves[i] = data.allMove[i];
+	}
 	shuffle(N2, allMoves, rng);
+
+	// ==================
 
 	int lastMove = 0, lastlastMove = 0, moves = 0;
 	char currentColor = color, otherColor = color == 'X' ? 'O' : 'X';
@@ -109,16 +119,16 @@ float RunSimulations(const std::vector<char>& board,
 
 	// === COPYING ===
 
-	data.results = tables.d_results;
+	data.board = tables.d_board;
+	data.allMove = tables.d_allMove;
 	data.boards = tables.d_boards;
 	data.allMoves = tables.d_allMoves;
+	data.results = tables.d_results;
 
-	for (int i = 0; i < s; i++) {
-		cudaMemcpy(tables.d_boards + i * N2, board.data(), N2 * sizeof(char), cudaMemcpyHostToDevice);
-		checkCUDAError("cudaMemcpy d_boards failed!", __LINE__);
-		cudaMemcpy(tables.d_allMoves + i * N2, moves.data(), N2 * sizeof(int), cudaMemcpyHostToDevice);
-		checkCUDAError("cudaMemcpy d_allMoves failed!", __LINE__);
-	}
+	cudaMemcpy(tables.d_board, board.data(), N2 * sizeof(char), cudaMemcpyHostToDevice);
+	checkCUDAError("cudaMemcpy d_board failed!", __LINE__);
+	cudaMemcpy(tables.d_allMove, moves.data(), N2 * sizeof(int), cudaMemcpyHostToDevice);
+	checkCUDAError("cudaMemcpy d_allMove failed!", __LINE__);
 
 	cudaDeviceSynchronize();
 
@@ -126,7 +136,7 @@ float RunSimulations(const std::vector<char>& board,
 
 	const dim3 threadsPerBlock(BLOCKSIZE);
 	const int bpg = (s + 1) / BLOCKSIZE;
-	const dim3 blocksPerGrid = bpg == 0 ? 1 : bpg;
+	const dim3 blocksPerGrid = bpg == 0 ? BLOCKSIZE : bpg;
 
 	Simulate <<< blocksPerGrid, threadsPerBlock >>> (data, time(NULL));
 	cudaDeviceSynchronize();

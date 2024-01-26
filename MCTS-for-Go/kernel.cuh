@@ -6,9 +6,11 @@ typedef unsigned int uint;
 typedef unsigned long long size_t;
 
 struct Data {
+	char* board;
+	int* allMove;
 	char* boards;
-	float* results;
 	int* allMoves;
+	float* results;
 
 	int N;
 	char color;

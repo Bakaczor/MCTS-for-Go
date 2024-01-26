@@ -15,15 +15,21 @@ ComputerPlayer::ComputerPlayer(char color, int s, ch::seconds t, int N): Player(
 		cudaSetDevice(0);
 		const int N2 = N * N;
 
-		_tables.d_results = nullptr;
-		cudaMalloc(reinterpret_cast<void**>(&_tables.d_results), s * sizeof(float));
-		checkCUDAError("cudaMalloc d_results failed!", __LINE__);
+		_tables.d_board = nullptr;
+		cudaMalloc(reinterpret_cast<void**>(&_tables.d_board), N2 * sizeof(char));
+		checkCUDAError("cudaMalloc d_board failed!", __LINE__);
+		_tables.d_allMove = nullptr;
+		cudaMalloc(reinterpret_cast<void**>(&_tables.d_allMove), N2 * sizeof(int));
+		checkCUDAError("cudaMalloc d_allMove failed!", __LINE__);
 		_tables.d_boards = nullptr;
 		cudaMalloc(reinterpret_cast<void**>(&_tables.d_boards), s * N2 * sizeof(char));
 		checkCUDAError("cudaMalloc d_boards failed!", __LINE__);
 		_tables.d_allMoves = nullptr;
 		cudaMalloc(reinterpret_cast<void**>(&_tables.d_allMoves), s * N2 * sizeof(int));
 		checkCUDAError("cudaMalloc d_allMoves failed!", __LINE__);
+		_tables.d_results = nullptr;
+		cudaMalloc(reinterpret_cast<void**>(&_tables.d_results), s * sizeof(float));
+		checkCUDAError("cudaMalloc d_results failed!", __LINE__);
 	}
 	Color = color;
 	IsReal = false;
@@ -31,12 +37,16 @@ ComputerPlayer::ComputerPlayer(char color, int s, ch::seconds t, int N): Player(
 
 ComputerPlayer::~ComputerPlayer() {
 	if (GPU) { 
-		cudaFree(_tables.d_results);
-		checkCUDAError("cudaFree results failed!", __LINE__);
+		cudaFree(_tables.d_board);
+		checkCUDAError("cudaFree d_board failed!", __LINE__);
+		cudaFree(_tables.d_allMove);
+		checkCUDAError("cudaFree allMove failed!", __LINE__);
 		cudaFree(_tables.d_boards);
 		checkCUDAError("cudaFree boards failed!", __LINE__);
 		cudaFree(_tables.d_allMoves);
 		checkCUDAError("cudaFree allMoves failed!", __LINE__);
+		cudaFree(_tables.d_results);
+		checkCUDAError("cudaFree results failed!", __LINE__);
 
 		cudaDeviceReset;
 	}

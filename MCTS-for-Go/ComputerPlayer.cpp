@@ -48,7 +48,7 @@ ComputerPlayer::~ComputerPlayer() {
 		cudaFree(_tables.d_results);
 		checkCUDAError("cudaFree results failed!", __LINE__);
 
-		cudaDeviceReset;
+		cudaDeviceReset();
 	}
 }
 
@@ -69,7 +69,7 @@ int ComputerPlayer::GetNextMove(const Goban& goban) {
 		float score = goban.CalculateScore(board);
 
 		//  the opponent has passed and current player is winning
-		if (goban.LastMove == -1 && ((Color = 'X' && score > 0) || (Color = 'O' && score < 0))) {
+		if (goban.LastMove == -1 && ((Color == 'X' && score > 0) || (Color == 'O' && score < 0))) {
 			std::cout << "pass";
 			return -1;
 		}

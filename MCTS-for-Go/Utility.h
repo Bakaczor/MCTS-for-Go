@@ -3,8 +3,14 @@
 #include <array>
 #include <optional>
 #include <string>
+#include <vector>
 #include <format>
 
+/**
+ * @brief Computes a Jenkins hash for a null-terminated character sequence.
+ * @param key Input character sequence.
+ * @return The computed hash value.
+ */
 inline std::size_t jenkins_hash(const char* key) {
     std::size_t hash = 0;
     while (*key) {
@@ -18,6 +24,13 @@ inline std::size_t jenkins_hash(const char* key) {
     return hash;
 }
 
+/**
+ * @brief Converts a row and column to a flattened board index.
+ * @param i Row index.
+ * @param j Column index.
+ * @param N Board dimension.
+ * @return The flattened index, or std::nullopt when the coordinates are invalid.
+ */
 inline std::optional<int> ij2k(const int& i, const int& j, const int& N) {
     if (i < 0 || j < 0 || i >= N || j >= N) {
         return std::nullopt;
@@ -26,6 +39,12 @@ inline std::optional<int> ij2k(const int& i, const int& j, const int& N) {
     }
 }
 
+/**
+ * @brief Converts a flattened board index to row and column coordinates.
+ * @param k Flattened board index.
+ * @param N Board dimension.
+ * @return The row-column pair, or std::nullopt when the index is invalid.
+ */
 inline std::optional<std::pair<int, int>> k2ij(const int& k, const int& N) {
     if (k < 0 || k >= N * N) {
         return std::nullopt;
@@ -34,6 +53,12 @@ inline std::optional<std::pair<int, int>> k2ij(const int& k, const int& N) {
     }
 }
 
+/**
+ * @brief Gets the orthogonally adjacent indices of a board position.
+ * @param k Flattened board index.
+ * @param N Board dimension.
+ * @return Indices of the neighbouring positions.
+ */
 inline std::vector<int> neighbours(const int& k, const int& N) {
     std::vector<int> neighbours;
     const int N2 = N * N;
@@ -56,6 +81,12 @@ inline std::vector<int> neighbours(const int& k, const int& N) {
     return neighbours;
 }
 
+/**
+ * @brief Gets the diagonally adjacent indices of a board position.
+ * @param k Flattened board index.
+ * @param N Board dimension.
+ * @return Indices of the diagonal neighbours.
+ */
 inline std::vector<int> diagonal_neighbours(const int& k, const int& N) {
     std::vector<int> neighbours;
     const int N2 = N * N;
@@ -78,6 +109,13 @@ inline std::vector<int> diagonal_neighbours(const int& k, const int& N) {
     return neighbours;
 }
 
+/**
+ * @brief Converts a Go coordinate such as "D4" to a flattened board index.
+ * @param coord Coordinate using a letter for the column and a number for the row.
+ * @param N Internal board dimension, including the border.
+ * @return The flattened index, or std::nullopt when the coordinate is invalid.
+ * @throws std::invalid_argument If the row component cannot be parsed as an integer.
+ */
 inline std::optional<int> coord2k(const std::string& coord, const int& N) {
     constexpr std::array<char, 19> alphabet = {
         'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J',
@@ -104,6 +142,12 @@ inline std::optional<int> coord2k(const std::string& coord, const int& N) {
     }
 }
 
+/**
+ * @brief Converts a flattened board index to a Go coordinate.
+ * @param k Flattened board index.
+ * @param N Internal board dimension, including the border.
+ * @return The coordinate string, or std::nullopt when the index is outside the playable area.
+ */
 inline std::optional<std::string> k2coord(const int& k, const int& N) {
     constexpr std::array<char, 19> alphabet = {
         'A', 'B', 'C', 'D', 'E', 'F', 'G', 'H', 'I', 'J',
